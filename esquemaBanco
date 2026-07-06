@@ -1,0 +1,19 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.tarefas (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id uuid NOT NULL DEFAULT auth.uid(),
+  titulo text NOT NULL,
+  descricao text,
+  prioridade text DEFAULT 'media'::text CHECK (prioridade = ANY (ARRAY['baixa'::text, 'media'::text, 'alta'::text])),
+  status text DEFAULT 'pendente'::text CHECK (status = ANY (ARRAY['pendente'::text, 'concluida'::text])),
+  data_limite date,
+  criado_em timestamp with time zone DEFAULT now(),
+  atualizado_em timestamp with time zone DEFAULT now(),
+  latitude double precision,
+  longitude double precision,
+  raio_alerta_metros integer DEFAULT 200,
+  CONSTRAINT tarefas_pkey PRIMARY KEY (id),
+  CONSTRAINT tarefas_usuario_id_fkey FOREIGN KEY (usuario_id) REFERENCES auth.users(id)
+);
